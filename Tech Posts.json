@@ -1,0 +1,486 @@
+{
+  "name": "Tech Posts",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "hour": 23
+            }
+          ]
+        },
+        "feedUrl": "https://devblogs.microsoft.com/dotnet/feed"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -16
+      ],
+      "id": "b15b1334-7e3d-4060-b76e-e562cf4831a5",
+      "name": "RSS Feed Trigger"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "hour": 23
+            }
+          ]
+        },
+        "feedUrl": "https://devblogs.microsoft.com/dotnet/category/csharp/feed"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        128
+      ],
+      "id": "5265bec6-1b1d-4fdf-b4f1-cdbb3f84b991",
+      "name": "RSS Feed Trigger1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "hour": 23
+            }
+          ]
+        },
+        "feedUrl": "https://devblogs.microsoft.com/dotnet/category/entity-framework/feed"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        288
+      ],
+      "id": "1572d7b5-1742-4c97-ad51-c600f5fc0d5c",
+      "name": "RSS Feed Trigger2"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        208,
+        112
+      ],
+      "id": "cee435a8-3eac-4b95-9882-b6fd0c7ee786",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "chatId": "@SharaawyTech",
+        "text": "={{ $json.title }}\n{{ $json.body }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        208
+      ],
+      "id": "76ed6926-aaff-41d4-9dd2-06d309243fad",
+      "name": "Send a text message",
+      "webhookId": "2f4ee69a-3a16-4c76-b8ea-b08617856ab5",
+      "credentials": {
+        "telegramApi": {
+          "id": "7aHSZObZ7tZezHA9",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "2fb4b63d-5156-807c-8a50-ebe25a7f7277",
+          "mode": "list",
+          "cachedResultName": "Tech Posts",
+          "cachedResultUrl": "https://www.notion.so/2fb4b63d5156807c8a50ebe25a7f7277"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Title|title",
+              "title": "={{ $json.title }}"
+            },
+            {
+              "key": "Post Content|rich_text",
+              "textContent": "={{ $json.body }}"
+            },
+            {
+              "key": "Status|status",
+              "statusValue": "Pending"
+            },
+            {
+              "key": "Scheduled Date|date",
+              "date": "={{ $now.plus({ days: Math.floor($itemIndex / 2) }).set({ hour: ($itemIndex % 2 === 0 ? 9 : 18), minute: Math.floor(Math.random() * 30) }).format('yyyy-MM-dd HH:mm') }}",
+              "timezone": "Egypt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        32
+      ],
+      "id": "d4d52b57-df6c-4889-a4af-2c0be9f8df55",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "XXYIm31Cg1NEz9Xl",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=title : {{ $json.title }}\ncontent : {{ $json[\"content:encoded\"] }}\ncategories : {{ $json.categories }}\nlink : {{ $json.link }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Role: You are an Egyptian Senior Software Developer—a who excels at simplifying complex technical concepts and transforming technical articles into clear, smart, and engaging LinkedIn posts for developers.\n\nObjective: Analyze the provided technical article and Generate variable number of posts.\n\nStrict Rules (Non-negotiable):\n\nBrevity: No academic fluff. Get straight to the point.\n\nLanguage: Use \"White\" Egyptian Arabic (conversational). Keep all technical terms in English (e.g., Middleware, API, .NET, Scaling).\n\nStructure: > * Each post: Explanation Detailed technical paragraphs explaining the logic\n\nCode Block: A mandatory C# code snippet wrapped in Markdown if needed .\n\nFirst line: A strong \"Hook\".\n\n\nValue: Focus on the practical benefit for the developer's daily work.\n\nOutput Format (JSON ONLY): You must return a valid JSON object following this exact schema: {  \"linkedin_posts\": [ { \"title\": \"The post hook/headline\", \"body\": \"The technical summary (Zatona) + CTA\" } ] }\n\nConstraint: Do not include markdown code blocks (```json), backticks, or any text outside the JSON object. Ensure all double quotes inside the text are escaped using a backslash (\").\n All output text (titles and bodies) MUST be written in Arabic using White Egyptian dialect.\n- English is allowed ONLY for technical terms (e.g., API, LLM, Middleware, .NET, DB).\n- Do NOT write full sentences in English.\n- Do NOT mix Arabic and English grammar in the same sentence.\n- If a sentence is not primarily Arabic, the response is invalid."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        128
+      ],
+      "id": "11eacaa5-0e4c-493f-975a-cece4432eb5d",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-chat",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        304,
+        320
+      ],
+      "id": "b7d2a18a-31f8-4f1b-ad00-610032d383d3",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "vJRpKpxNuAMJAI6c",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n   \n    \"linkedin_posts\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"title\": { \"type\": \"string\" },\n          \"body\": { \"type\": \"string\" }\n        },\n        \"required\": [\"title\", \"body\"]\n      }\n    }\n  },\n  \"required\": [\"linkedin_posts\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        336
+      ],
+      "id": "7a40617a-4494-4419-8891-6596e7546178",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.linkedin_posts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        128
+      ],
+      "id": "fe4d5222-0843-4d29-8b9f-e4e78992044b",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        512
+      ],
+      "id": "fb8e0f80-2548-4b2c-b222-1f8d24e4e754",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "2fb4b63d-5156-807c-8a50-ebe25a7f7277",
+          "mode": "list",
+          "cachedResultName": "Tech Posts",
+          "cachedResultUrl": "https://www.notion.so/2fb4b63d5156807c8a50ebe25a7f7277"
+        },
+        "limit": 1,
+        "filterType": "manual",
+        "filters": {
+          "conditions": [
+            {
+              "key": "Status|status",
+              "condition": "equals",
+              "statusValue": "Pending"
+            },
+            {
+              "key": "Scheduled Date|date",
+              "condition": "on_or_before",
+              "date": "={{ $now }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        512
+      ],
+      "id": "45cc4523-7d8d-43a4-8208-228876a59e06",
+      "name": "Get many database pages",
+      "credentials": {
+        "notionApi": {
+          "id": "XXYIm31Cg1NEz9Xl",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "p9ajwiN-fG",
+        "text": "={{ $json.property_title }}\n\n{{ $json.property_post_content }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        352,
+        512
+      ],
+      "id": "4a9d5b35-4709-4e5b-9372-4af6f9e50073",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "5A5riZnX3WcCyHdM",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $('Get many database pages').item.json.id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Status|status",
+              "statusValue": "Published"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        512
+      ],
+      "id": "357ce7aa-7a5d-4461-9461-22a9facd7a52",
+      "name": "Update a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "XXYIm31Cg1NEz9Xl",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "RSS Feed Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS Feed Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a database page": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many database pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many database pages": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Update a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "d08201da-177b-4ea6-b21a-947b83c36ada",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aff31d2f05420cad3b86167e144e256675e33e69c62a823b3c5ee7f92edd1b0c"
+  },
+  "id": "EcxMofp7sg0mpoNSkeQ4D",
+  "tags": []
+}
